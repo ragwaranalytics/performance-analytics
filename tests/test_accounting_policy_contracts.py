@@ -1,7 +1,7 @@
 """Contract-level tests: valid records, rejected ambiguity, immutable policies."""
 
 from dataclasses import FrozenInstanceError
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
 import pytest
@@ -23,14 +23,14 @@ from ragwar_analytics.policies import (
     TimingConvention,
 )
 
-NOW = datetime(2026, 10, 27, tzinfo=timezone.utc)
+NOW = datetime(2026, 10, 27, tzinfo=UTC)
 
 
 def test_cash_flow_is_signed_and_immutable() -> None:
-    flow = CashFlow("flow-1", "p1", NOW, Decimal("-50"), "USD", "ledger-1")
-    assert flow.amount == Decimal("-50")
+    flow = CashFlow("flow-1", "p1", NOW, Decimal(-50), "USD", "ledger-1")
+    assert flow.amount == Decimal(-50)
     with pytest.raises(FrozenInstanceError):
-        flow.amount = Decimal("0")  # type: ignore[misc]
+        flow.amount = Decimal(0)  # type: ignore[misc]
 
 
 @pytest.mark.parametrize("bad", [1, 1.0, True, Decimal("NaN"), Decimal("Infinity")])
@@ -40,22 +40,22 @@ def test_cash_flow_rejects_non_decimal_or_nonfinite_amount(bad: object) -> None:
 
 
 def test_valuation_requires_explicit_timing_and_timezone() -> None:
-    valuation = Valuation("v", "p", NOW, Decimal("100"), "USD", True, "s")
+    valuation = Valuation("v", "p", NOW, Decimal(100), "USD", True, "s")
     assert valuation.post_flow
     with pytest.raises(ValueError, match="timezone-aware"):
-        Valuation("v", "p", datetime(2026, 10, 27), Decimal("100"), "USD", True, "s")
+        Valuation("v", "p", datetime(2026, 10, 27), Decimal(100), "USD", True, "s")
     with pytest.raises(TypeError, match="post_flow"):
-        Valuation("v", "p", NOW, Decimal("100"), "USD", 1, "s")  # type: ignore[arg-type]
+        Valuation("v", "p", NOW, Decimal(100), "USD", 1, "s")  # type: ignore[arg-type]
 
 
 def test_fee_reversal_requires_reference_and_fee_not_external_flow() -> None:
     with pytest.raises(ValueError, match="reference"):
         FeeEvent(
-            "fee", "p", NOW, Decimal("2"), "USD", FeeCategory.MANAGEMENT,
+            "fee", "p", NOW, Decimal(2), "USD", FeeCategory.MANAGEMENT,
             FeeState.REVERSED, FeeSource.ACTUAL, "ledger", True, False,
         )
     fee = FeeEvent(
-        "fee", "p", NOW, Decimal("2"), "USD", FeeCategory.MANAGEMENT,
+        "fee", "p", NOW, Decimal(2), "USD", FeeCategory.MANAGEMENT,
         FeeState.PAID, FeeSource.ACTUAL, "ledger", True, False,
     )
     assert not isinstance(fee, CashFlow)
@@ -82,7 +82,7 @@ def test_weighting_policy_is_explicit_and_immutable() -> None:
 def test_large_flow_policy_rejects_invalid_threshold() -> None:
     identity = PolicyIdentity("large-flow", 1, date(2026, 1, 1))
     with pytest.raises(ValueError):
-        LargeCashFlowPolicy(identity, Decimal("0"), True, True)
+        LargeCashFlowPolicy(identity, Decimal(0), True, True)
     with pytest.raises(TypeError):
         LargeCashFlowPolicy(identity, 0.1, True, True)  # type: ignore[arg-type]
 
