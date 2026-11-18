@@ -72,7 +72,7 @@ class LargeCashFlowPolicy:
             raise TypeError("identity must be PolicyIdentity")
         if not isinstance(self.threshold_fraction, Decimal) or not self.threshold_fraction.is_finite():
             raise TypeError("threshold_fraction must be finite Decimal")
-        if not Decimal("0") < self.threshold_fraction <= Decimal("1"):
+        if not Decimal(0) < self.threshold_fraction <= Decimal(1):
             raise ValueError("threshold_fraction must be in (0, 1]")
         if type(self.aggregate_same_day) is not bool or type(self.absolute_flows) is not bool:
             raise TypeError("aggregation flags must be bool")
