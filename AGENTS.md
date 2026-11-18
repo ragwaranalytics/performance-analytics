@@ -125,3 +125,16 @@ Keep unit tests fast and independent of live market feeds. Add property-based te
 - High-risk changes require enhanced human review and negative-path tests regardless of size. Do not accept AI-generated changes solely on the basis of green CI.
 - Track review turnaround, time to merge, reverts, escaped defects, and change failure rate before changing these thresholds.
 - This is an engineering/CI review convention, not a Control Plane runtime authorization policy.
+
+## Enterprise data, analytics and operational requirements (reviewed 2026-11-17)
+
+This section extends, but does not supersede, the performance-specific accounting, GIPS-source hierarchy, fee, cash-flow, and attribution invariants above.
+
+- **Ingestion contracts:** prioritize custodial feeds, portfolio accounting, transaction/corporate-action/valuation/fee data and licensed market data over generic ERP/CRM/HR systems. Each adapter must validate source, schema version, period/as-of timestamp, timezone, currency, event identity, provenance, duplicate/revision and idempotency semantics. Fail rather than infer missing financial facts.
+- **Reconciliation and data lineage:** record source-to-canonical mappings, reconciliation totals, material breaks, tolerances, disposition, reviewer and rerun fingerprint. A plausible calculated return is not a substitute for accounting completeness.
+- **Semantic metadata:** version a data catalog, KPI/business glossary, benchmark roles, methodology/model registry and report specifications. Semantic/dashboard logic never modifies authoritative financial calculations.
+- **Query and presentation:** design paginated, aggregated, drill-down read-only views; benchmark response time, memory, throughput, freshness and concurrency against explicit test workloads. Do not encode an unsupported universal chart limit (such as 5,000–20,000 points) or promise arbitrary real-time latency.
+- **Deployment and security:** require least privilege, effective tenant boundaries, encryption, managed secrets, protected action authorization, audit trails, backups and incident runbooks when these features are deployed. Assess regulatory applicability (GIPS, SEC Marketing Rule, GDPR, SOC 2, HIPAA, PCI DSS) specifically; do not treat every listed regime as automatically applicable.
+- **Scalability and economics:** remain modular before distribution; benchmark before streaming/horizontal scaling. Measure data-license expense, ingestion/reconciliation workload, cloud consumption, operational support, training and maintainability as total cost of ownership.
+- **Testing:** cover duplicate, missing, corrected, late and inconsistent data; unauthorized actions; calculation lineage; reproducible golden numbers; exceptional query volumes; and no silent loss. Record actual test commands and outcomes, never assumed pass status.
+- **Phased delivery:** `plan.md` and `docs/requirements.md` describe the proposed scope; neither is proof of implementation. Preserve the independent Ragwar Control Plane boundary. BMS and Ethical Investments remain in `ragwarfintech`; screening/research stubs here are legacy compatibility code only.
