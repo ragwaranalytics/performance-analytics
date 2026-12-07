@@ -52,3 +52,44 @@ Separate canonical input/result SHA-256 and source-file implementation SHA-256; 
 Before production: resolve methodology exceptions; establish independent human-approved references; add sign/category and reconciliation controls, currency/rounding policy, facility balance and NAV substantiation, and broader scenarios including multi-root/no-root cases; pin verified golden results; integrate actual Control Plane gate and human authorization. No live Control Plane enforcement, custody reconciliation, fund-accounting ingestion, commitment/DPI/RVPI reporting or asset-level returns is claimed. Do not infer those from this module.
 
 The original Performance Assurance PoC 001 remains separate; this branch does not merge or modify its PRs.
+
+## CSV ingestion and batch calculation
+
+```bash
+python -m performance_engine.private_equity.ingestion \
+  --input examples/private_equity/transactions.csv \
+  --as-of 2024-06-30 \
+  --output /tmp/pe-evidence.json
+python -m unittest discover -v
+```
+
+On Windows, substitute an unused writable path for /tmp/pe-evidence.json. The output parent directory must exist. The CLI never overwrites existing files. Keep financial source files and evidence in approved storage, not public Git repositories.
+
+### Data contract
+
+A UTF-8 CSV (optional BOM) contains one reporting date, supplied explicitly on the command line, and since-inception transactions in LP perspective. Required columns (order immaterial):
+
+| Column | Meaning |
+|---|---|
+| fund_id | Stable fund identifier |
+| allocation_id | Investor or reporting allocation identifier; use an explicit aggregate allocation ID for a fund-level dataset |
+| methodology | granular or gross_up |
+| currency | Single three-letter reporting currency per group; no FX conversion |
+| transaction_id | Stable unique ID within fund/allocation/methodology |
+| effective_date | ISO YYYY-MM-DD, no later than as-of |
+| description | Exact ILPA category from the chosen methodology, case-insensitive |
+| amount | Signed plain decimal, up to 18 integer and 6 fractional digits |
+
+Every group must contain exactly one nonnegative closing NAV at the reporting date. Closing facility balances and quarter-end adjustments must also use that date. Calls normally use negative amounts; distributions normally use positive amounts. Signed reclassifications are permitted; upstream accounting sign/classification approval remains required. The input is already allocated and classified, not a raw custodian ledger. Do not combine different investors, report dates, or currencies into one calculation. Alternate methodologies represent alternate views, not additive exposures.
+
+### Processing and evidence
+
+1. Hash the original file bytes, parse CSV, normalize identifiers/currency/methodology/labels and amounts.
+2. Validate all rows, check duplicate transaction IDs, group currencies and closing NAV counts. Reject the entire batch on any input validation failure; never calculate on a partial ledger.
+3. Group by fund, allocation and methodology; invoke the existing ILPA calculator for all four views.
+4. Write one JSON artifact containing input and normalized hashes, pipeline implementation hash, row counts, group results, original CSV line/transaction ID lineage, calculation fingerprints and error details. Results are sorted deterministically; source hash and lineage reflect original row ordering.
+5. Preserve release HOLD. A successfully calculated batch is not an approval.
+
+Exit codes: 0 = CALCULATED_UNVERIFIED; 1 = I/O, argument/runtime failure or size-limit failure (argparse syntax errors use 2); 2 = REJECTED input; 3 = HOLD due to calculation ambiguity/failure. A HOLD batch may retain calculated groups as diagnostic evidence only. The JSON schema identifies the precise outcome. File limits: 20 MiB and 100,000 records; no production throughput guarantee. Archive the exact source alongside evidence under appropriate access controls. JSON writing is exclusive-create, not a crash-atomic transaction.
+
+The synthetic example has ten rows across three calculation groups. Regression tests additionally ingest both existing ILPA reference fixtures and compare with direct calculator outputs, including the documented gross-up IRR HOLD. No Excel adapter, database persistence, source reconciliation, FX conversion, scheduler, cross-batch duplicate registry or live Control Plane connection is claimed. Those are separate integration milestones.
