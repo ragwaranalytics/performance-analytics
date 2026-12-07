@@ -1,0 +1,54 @@
+# Private equity performance engine — ILPA v1.1 draft
+
+Status: research / independent review required. Not approved for reporting or production.
+
+## Scope and source
+Source: user-supplied ILPA-PT-Supplemental-Guidance-Methodology-Comparison-v1.1.xlsx.
+SHA-256: c7a9135e426b4af44fe087ebeda7748c59f62d0141927f3561df12cbceb194db.
+Reference date 2024-06-30, USD, cumulative fee-paying LP allocation, since inception.
+The workbook itself is not committed; only sample transaction fixtures and expected results are transcribed.
+
+The Granular Methodology excludes specified fees/expenses from gross calculations. The Gross Up Methodology includes aggregated calls and specified add-backs. Both produce gross/net with/without subscription facility impact. The engine calculates fund-to-investor IRR (Actual/365) and the template's fund-level multiples (net TVPI and gross fund-level multiple, described as MOIC/TVPI in the sample). Investment-level realized/unrealized returns are manual inputs in the workbook and not implemented.
+
+## Usage
+From repo root with Python 3.12+ (standard library only):
+
+```python
+from datetime import date
+from decimal import Decimal
+from performance_engine.private_equity.ilpa import CashFlow, calculate
+
+report = calculate("granular", [
+    CashFlow(date(2023, 6, 30), "Capital Call: Investments", Decimal("-100")),
+    CashFlow(date(2024, 6, 30), "NAV", Decimal("120")),
+], date(2024, 6, 30), "USD")
+print(report)
+```
+
+Run: `python -m unittest discover -v`.
+
+Transaction rules are explicit per reporting view. Negative calls and positive distributions are LP perspective; signed working-capital reclassifications, synthetic repayments and excess capital returns are supported. One closing NAV is mandatory. Currency is a single reporting currency, not a conversion function. Unknown descriptions fail closed; no broad substring matching. The implementation assumes classified, already-allocated amounts and does not independently verify the ledger, facility statements or fee timing.
+
+## Reference and exceptions
+
+| View | Granular cached IRR | Granular multiple | Gross-up cached IRR | Gross-up cached multiple |
+|---|---:|---:|---:|---:|
+| Gross with | 44.648269% | 1.428986 | 43.118098% | 1.391534 |
+| Net with | 30.038086% | 1.283069 | 30.038086% | 1.283069 |
+| Gross without | 22.443059% | 1.328889 | 22.273082% | 1.306418 |
+| Net without | 16.250241% | 1.228690 | 16.240589% | 1.010352 |
+
+References: Granular Methodology_Sample B8:H44, N10:Q11, T8:W9; Gross Up Methodology_Sample B8:H29, M9:P10, S8:V9. Cached values are not independently approved.
+
+- EX-001: Gross Up Methodology_Sample M9 uses E10:E83/B10:B83, omitting the +300 management-fee add-back in row 9. Including all classified flows produces two detected XIRR candidates (~44.79465% and ~328373.75%). No single IRR is published; view HOLD. Reviewer must determine whether row 9 should be included or re-dated, not arbitrarily choose a root.
+- EX-002: Gross Up Methodology_Sample V8 uses "Gross up Outstanding Fund-level Subscription Facility", whereas row 28 and comparison table B53 use "Gross Up Outstanding Balance from Fund-level Subscription Facility". Its cached numerator 48,800 omits 10,500. Including the balance gives 59,300/48,300 = 1.2277432712. Treat this as a proposed correction, not authoritative approval.
+- EX-003: Granular v. Gross Up Method B6/J6/L6 includes subscription-facility fees/interest in net without, while granular sample rows 12/33 and denominator W9 exclude them. Draft follows sample for these entries, pending methodology decision.
+- EX-004: Comparison table B11/G11/I11/K11/M11 includes deemed GP contributions in gross views, while sample denominator T9/V9 excludes them; draft follows sample formula (-D-D). No sample deemed contribution exists to validate.
+- EX-005: Methodology Comparison G38/H38 template inclusion formulas omit accrued facility interest adjustments, yet Granular Methodology_Sample row 41 and comparison table B21 include them. Draft follows the sample and comparison table for that adjustment.
+
+## Assurance
+Separate canonical input/result SHA-256 and source-file implementation SHA-256; input order is normalized. Tests cover fixture values, known discrepancies, fee exclusion, break-even, input permutation and invalid categories/NAV. Numeric XIRR searches a finite log-rate grid and can miss tangential/out-of-range roots; it is a diagnostic, not a proof of uniqueness. Amounts use Decimal but the IRR solver uses floats. No universal guarantee of reproducibility across Python/platform versions is asserted. Reference hashes are not yet approved or pinned. Release status is always HOLD_PENDING_INDEPENDENT_VALIDATION, regardless of computational success.
+
+Before production: resolve methodology exceptions; establish independent human-approved references; add sign/category and reconciliation controls, currency/rounding policy, facility balance and NAV substantiation, and broader scenarios including multi-root/no-root cases; pin verified golden results; integrate actual Control Plane gate and human authorization. No live Control Plane enforcement, custody reconciliation, fund-accounting ingestion, commitment/DPI/RVPI reporting or asset-level returns is claimed. Do not infer those from this module.
+
+The original Performance Assurance PoC 001 remains separate; this branch does not merge or modify its PRs.
