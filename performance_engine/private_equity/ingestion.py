@@ -6,32 +6,25 @@ already allocated cash flows. This is a research pipeline, not release authority
 from __future__ import annotations
 
 import argparse
-import csv
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import date
 from decimal import Decimal, DecimalException, localcontext
 from hashlib import sha256
-import io
 import json
 from pathlib import Path
-import re
 import sys
 
 from .ilpa import BALANCE, NAV, RULES, CashFlow, calculate, decimal_text, digest
 
 from .transaction_dictionary import VERSION as DICTIONARY_VERSION, SOURCE_SHA256, classify
+from ..normalization import (AMOUNT, CURRENCY, IDENTIFIER, MAX_BYTES, MAX_ROWS,
+                             CsvRecordAdapter, normalize_csv, parse_date)
 
-SCHEMA = "ragwar-pe-ingestion-v2"
+SCHEMA = "ragwar-pe-ingestion-v3"
 FIELDS = (
     "fund_id", "allocation_id", "methodology", "currency",
     "transaction_id", "effective_date", "description", "amount",
 )
-MAX_BYTES = 20 * 1024 * 1024
-MAX_ROWS = 100_000
-IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}")
-AMOUNT = re.compile(r"[+-]?[0-9]{1,18}(?:\.[0-9]{1,6})?")
-CURRENCY = re.compile(r"[A-Z]{3}")
-ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
 
 @dataclass(frozen=True)
@@ -59,12 +52,6 @@ class Transaction:
             "effective_date": self.effective_date.isoformat(),
             "description": self.description, "amount": decimal_text(self.amount),
         }
-
-
-def parse_date(value: str) -> date:
-    if not ISO_DATE.fullmatch(value):
-        raise ValueError("Date must be YYYY-MM-DD")
-    return date.fromisoformat(value)
 
 
 def parse_row(row: dict, line: int, as_of: date) -> Transaction:
@@ -95,7 +82,18 @@ def parse_row(row: dict, line: int, as_of: date) -> Transaction:
                        method, currency, values["transaction_id"], day, label, amount, values["description"])
 
 
-def ingest(raw: bytes, as_of: date) -> dict:
+@dataclass(frozen=True)
+class FundCashFlowAdapter:
+    as_of: date
+    schema = SCHEMA
+    fields = FIELDS
+
+    def normalize_row(self, row: dict[str, str], line: int) -> Transaction:
+        return parse_row(row, line, self.as_of)
+
+
+def ingest(raw: bytes, as_of: date, *,
+           adapter: CsvRecordAdapter[Transaction] | None = None) -> dict:
     """Return a deterministic batch evidence record; never calculate on rejected input."""
     if type(as_of) is not date:
         raise ValueError("Expected a reporting date")
@@ -113,29 +111,22 @@ def ingest(raw: bytes, as_of: date) -> dict:
     errors = report["errors"]
     groups: dict[tuple[str, str, str], list[Transaction]] = {}
     seen: dict[tuple[str, str, str, str], int] = {}
+    selected = adapter if adapter is not None else FundCashFlowAdapter(as_of)
+    batch = normalize_csv(raw, selected)
+    report["adapter_schema"] = batch.schema
+    report["normalizer_sha256"] = sha256(Path(__file__).parents[1].joinpath("normalization.py").read_bytes()).hexdigest()
+    report["rows_read"] = batch.rows_read
+    errors.extend(asdict(error) for error in batch.errors)
     transactions: list[Transaction] = []
-    try:
-        reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
-        header = reader.fieldnames
-        if header is None or len(header) != len(FIELDS) or set(header) != set(FIELDS):
-            raise ValueError("CSV header must contain exactly the required fields")
-        for row in reader:
-            line = reader.line_num
-            report["rows_read"] += 1
-            if report["rows_read"] > MAX_ROWS:
-                raise ValueError("Input exceeds row limit")
-            try:
-                tx = parse_row(row, line, as_of)
-                key = (*tx.group, tx.transaction_id)
-                if key in seen:
-                    raise ValueError(f"Duplicate transaction_id; first seen on line {seen[key]}")
-                seen[key] = line
-                transactions.append(tx)
-                groups.setdefault(tx.group, []).append(tx)
-            except ValueError as exc:
-                errors.append({"line": line, "stage": "row_validation", "message": str(exc)})
-    except (UnicodeError, csv.Error, ValueError) as exc:
-        errors.append({"line": None, "stage": "file_validation", "message": str(exc)})
+    for tx in batch.records:
+        key = (*tx.group, tx.transaction_id)
+        if key in seen:
+            errors.append({"line": tx.line, "stage": "row_validation",
+                           "message": f"Duplicate transaction_id; first seen on line {seen[key]}"})
+            continue
+        seen[key] = tx.line
+        transactions.append(tx)
+        groups.setdefault(tx.group, []).append(tx)
     report["rows_valid"] = len(transactions)
     if not transactions and not errors:
         errors.append({"line": None, "stage": "file_validation", "message": "No transaction records"})
