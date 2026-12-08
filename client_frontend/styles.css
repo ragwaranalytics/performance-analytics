@@ -5,3 +5,5 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 .notice+.notice{margin-top:1rem}
+
+.alpha-metrics{margin:1.4rem 0}.alpha-metrics div{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line);padding:.55rem 0}.alpha-metrics dt{color:var(--muted)}.alpha-metrics dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}.formula{overflow-wrap:anywhere;color:var(--accent)!important}
