@@ -134,3 +134,7 @@ This draft consolidates the agreed separation of Ragwar Analytics, the proposed 
 ## 13. External standards and private markets reporting intent
 
 The [External Standards and Methodology Register](STANDARDS-REGISTER.md) is the controlled reference inventory for ILPA and GIPS. Add capital call/distribution notice ingestion, fee/expense and carried-interest reporting, capital-account and commitment reconciliation, and related-party disclosure analysis to the private markets roadmap. Preserve legacy template support; prioritize applicability review and mapping of newer ILPA packages. Distinguish notice dates from actual settlement/effective dates. For formal GIPS work, distinguish firms, asset owners and eligible UK fiduciary management providers, and verification from performance examinations. Formal engagement acceptance remains conditional on competence, independence and applicable requirements. These are intended domains, not implemented capabilities. The register is a draft and must be reviewed before adoption.
+
+## 14. Phased delivery
+
+See [ROADMAP.md](ROADMAP.md) for milestone dependencies, acceptance evidence and release boundaries. Engineering implementation, independent validation and production authorization are distinct stages.
