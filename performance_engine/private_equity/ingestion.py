@@ -19,7 +19,9 @@ import sys
 
 from .ilpa import BALANCE, NAV, RULES, CashFlow, calculate, decimal_text, digest
 
-SCHEMA = "ragwar-pe-ingestion-v1"
+from .transaction_dictionary import VERSION as DICTIONARY_VERSION, SOURCE_SHA256, classify
+
+SCHEMA = "ragwar-pe-ingestion-v2"
 FIELDS = (
     "fund_id", "allocation_id", "methodology", "currency",
     "transaction_id", "effective_date", "description", "amount",
@@ -43,6 +45,7 @@ class Transaction:
     effective_date: date
     description: str
     amount: Decimal
+    source_description: str
 
     @property
     def group(self) -> tuple[str, str, str]:
@@ -83,16 +86,13 @@ def parse_row(row: dict, line: int, as_of: date) -> Transaction:
     if not AMOUNT.fullmatch(values["amount"]):
         raise ValueError("Amount must be a plain signed decimal (18 integer, 6 fractional digits maximum)")
     amount = Decimal(values["amount"])
-    labels = {label.casefold(): label for label in RULES[method]}
-    label = labels.get(values["description"].casefold())
-    if label is None:
-        raise ValueError("Unknown transaction description for methodology")
+    label = classify(method, values["description"])
     if label == NAV and (day != as_of or amount < 0):
         raise ValueError("NAV must be nonnegative and dated as of")
     if (label == BALANCE or label.startswith("Quarter-end Adjustment")) and day != as_of:
         raise ValueError("Closing adjustment must be dated as of")
     return Transaction(line, values["fund_id"], values["allocation_id"],
-                       method, currency, values["transaction_id"], day, label, amount)
+                       method, currency, values["transaction_id"], day, label, amount, values["description"])
 
 
 def ingest(raw: bytes, as_of: date) -> dict:
@@ -103,6 +103,7 @@ def ingest(raw: bytes, as_of: date) -> dict:
         raise ValueError("Input exceeds size limit")
     report = {
         "schema": SCHEMA, "as_of": as_of.isoformat(),
+        "dictionary_version": DICTIONARY_VERSION, "definitions_sha256": SOURCE_SHA256,
         "source_sha256": sha256(raw).hexdigest(),
         "pipeline_sha256": sha256(Path(__file__).read_bytes()).hexdigest(),
         "release_status": "HOLD_PENDING_INDEPENDENT_VALIDATION",
@@ -158,7 +159,9 @@ def ingest(raw: bytes, as_of: date) -> dict:
             item = {
                 "fund_id": key[0], "allocation_id": key[1], "methodology": key[2],
                 "currency": rows[0].currency, "transaction_count": len(rows),
-                "transaction_lineage": [{"transaction_id": t.transaction_id, "line": t.line}
+                "transaction_lineage": [{"transaction_id": t.transaction_id, "line": t.line,
+                                         "source_description": t.source_description,
+                                         "classified_description": t.description}
                                         for t in rows],
             }
             try:
