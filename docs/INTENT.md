@@ -1,6 +1,6 @@
 # Ragwar Analytics — Business and Product Intent
 
-**Version:** 0.1 | **Date:** 2026-12-07 | **Status:** Draft for owner review  
+**Version:** 0.2 | **Date:** 2026-12-07 | **Status:** Draft for owner review  
 **Scope:** Standalone financial analytics, performance measurement and assurance business  
 **Positioning:** Financial Performance. Intelligent Analytics. Trusted Evidence.
 
@@ -27,7 +27,7 @@ Outcomes: reliable data and reconciled records; reproducible performance calcula
 | GIPS® Compliance Assistance | Readiness/gap assessment, policies, procedures, composite and pooled fund maintenance, reporting and disclosure support | Readiness report, action plan, supporting documentation |
 | GIPS® Compliance Verification | Formal independent verification inquiries; performance examinations where appropriate; acceptance conditional on demonstrable capability, independence and applicable requirements | Scoped formal engagement only if eligible; otherwise assistance or independent verifier coordination/referral if available |
 | AI-Assisted Data Validation & Engineering | Ingestion, ETL/ELT, classification, quality rules, reconciliation, anomaly detection and lineage; AI-generated tests and proposed validation rules | Pipelines, validated datasets, exception register, control evidence and quality reporting |
-| AI-Assisted Analytics, Variance & Attribution | Investment and business analytics; actual/budget/forecast/prior-period variance, contribution, benchmark-relative allocation/selection, currency, factor and private-market drivers where suitable | Variance bridges, attribution workpapers, dashboards and reviewed evidence-linked commentary |
+| AI-Assisted Analytics, Variance & Attribution | Investment performance variance, external cash and in-kind flows, large-flow valuation controls, return recalculation and reconciliation, contribution and benchmark-relative attribution | Return variance bridges, flow diagnostics, linked return workpapers, exception reports and reviewed commentary |
 | Portfolio Alpha Measurement & Analysis | Active return, risk-adjusted alpha, beta, multifactor exposure, tracking error, information ratio, robustness and research/model verification | Risk-adjusted performance reports, model diagnostics, uncertainty estimates and findings |
 
 Services are scoped by asset class, data availability, criteria, intended use, qualifications and acceptance. Broad performance reviews can extend beyond investments to business or model performance when suitable measurable criteria are agreed; they are not automatically formal assurance engagements.
@@ -35,9 +35,23 @@ Services are scoped by asset class, data availability, criteria, intended use, q
 ## 4. Alpha, attribution and variance methodology intent
 
 Distinguish three analytical questions:
-- Variance: how actual results differ from a budget, forecast or historical comparison.
+- Variance: differences in investment performance across reported and independently recalculated returns, custodians and managers, portfolios and benchmarks, or reporting periods. Investigate external flows, valuations, timing, fees, currency, classification and calculation conventions. This service is not FP&A budget variance analysis.
 - Attribution: which exposures, holdings or decisions explain return or active return, under an explicitly selected model.
 - Alpha: residual or excess performance relative to a specified risk model; not synonymous with active return.
+
+### Investment performance variance and external flow policy
+
+External flows are contributions or withdrawals of cash or securities, distinct from investment-generated income and internal trades. Reconcile beginning market value, signed external flows, investment gain/loss, fees where separately recorded, and ending value without double-counting components already embedded in valuations. A flow-adjusted return is not an arbitrary adjustment to a reported return: reperform the approved methodology using complete valuations and correctly timed flows.
+
+For applicable traditional portfolios, evaluate large cash flow thresholds prospectively under the composite-specific policy: threshold amount or percentage, reference valuation, measurement window, treatment of contributions/withdrawals, aggregation, inclusive comparison, effective dates and valuation timing. No universal threshold is presumed. Detect qualifying flows, obtain a reliable interim valuation at the policy-defined point, calculate subperiod returns on consistently timed pre/post-flow bases, and geometrically link them: TWR = product(1 + subperiod return) − 1. For non-large flows in applicable non-daily calculations, use daily-weighted external flows under the approved methodology (e.g., Modified Dietz). Hold results when required valuations or policies are missing; do not fabricate interim values or silently substitute an approximation.
+
+A significant cash flow policy addresses strategy disruption and composite representativeness rather than valuation accuracy. Apply separate, prospective rules for temporary exclusion and reinstatement where applicable; do not automatically remove a portfolio simply because its flow is large. Significant flow policies are not intended for composites presenting money-weighted returns. Private-market portfolios and MWR have distinct requirements; preserve existing ILPA fund/portfolio methodology boundaries.
+
+Synthetic example: beginning value 100, pre-contribution value 110, external contribution 50, post-contribution value 160, ending value 168. Pre-flow return = 10%, post-flow return = 5%, linked TWR = 15.5%. The unadjusted asset-value increase of 68% is not investment performance. A single-period Modified Dietz estimate with a halfway flow weight of 0.5 is (168 − 100 − 50)/(100 + 25) = 14.4%; the 1.1 percentage-point difference illustrates timing/valuation approximation, not automatically a data error.
+
+Deliverables: reported-versus-recalculated return variance in basis points, flow thresholds and policy versions, valuation evidence, subperiod return bridge, reconciliation and exception status, explanation of methodology differences and approved corrections. AI may suggest causes and draft findings; only evidence-backed calculations and human-approved restatements are reportable.
+
+Reference: CFA Institute, GIPS Standards Handbook for Firms, provisions 2.A.19, 2.A.24 and 2.A.41 (applicability and private market requirements), and significant cash flow guidance: https://www.gipsstandards.org/standards/gips-standards-for-firms/gips-standards-handbook-for-firms/ ; https://www.gipsstandards.org/qadatabase/5056/ . Confirm applicable provisions and client-specific policies at engagement acceptance.
 
 Active return = portfolio return minus benchmark return, for matching periods and basis.
 
@@ -102,7 +116,7 @@ No promise of alpha, investment outcomes, regulatory compliance or certification
 1. Service positioning and standalone public website — draft PR #5, seven service offerings including alpha detail page and local inquiry workflow.
 2. Private equity ingestion/calculation research — separate draft PR #4, fund/portfolio calculations and validation evidence; independent financial approval outstanding.
 3. Formal methodology and independent reference validation, including unresolved ILPA discrepancies and approved golden results.
-4. Build capital metrics, benchmark/risk/alpha, variance and attribution calculation services with regression fixtures, uncertainty handling and reconciliation controls.
+4. Build traditional performance variance and flow-adjustment services (versioned thresholds, interim valuation gates, linked TWR, daily-weighted flow methods and reported-versus-recalculated exceptions), capital metrics, benchmark/risk/alpha and attribution services with independent references and reconciliation controls.
 5. Introduce persistent data architecture and secure client workflows; verify data protection and operational controls.
 6. Integrate evaluated AI commentary and Control Plane enforcement; demonstrate approved release and reporting gates.
 7. Pilot scoped consulting engagements, validate repeatable delivery, then evaluate managed services and subscription readiness.
