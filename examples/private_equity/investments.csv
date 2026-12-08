@@ -1,0 +1,7 @@
+fund_id,investment_id,cohort,currency,transaction_id,effective_date,description,amount
+F001,I001,realized,USD,T1,2023-07-01,Invested Capital,-100
+F001,I001,realized,USD,T2,2024-06-30,Realized Capital - Income,150
+F001,I001,realized,USD,T3,2024-06-30,Fair Market Value,0
+F001,I002,unrealized,USD,T1,2023-07-01,Invested Capital,-200
+F001,I002,unrealized,USD,T2,2024-01-01,Unrealized Capital - PIK,20
+F001,I002,unrealized,USD,T3,2024-06-30,Fair Market Value,240
