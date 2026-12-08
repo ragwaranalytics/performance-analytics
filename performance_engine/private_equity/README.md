@@ -93,3 +93,48 @@ Every group must contain exactly one nonnegative closing NAV at the reporting da
 Exit codes: 0 = CALCULATED_UNVERIFIED; 1 = I/O, argument/runtime failure or size-limit failure (argparse syntax errors use 2); 2 = REJECTED input; 3 = HOLD due to calculation ambiguity/failure. A HOLD batch may retain calculated groups as diagnostic evidence only. The JSON schema identifies the precise outcome. File limits: 20 MiB and 100,000 records; no production throughput guarantee. Archive the exact source alongside evidence under appropriate access controls. JSON writing is exclusive-create, not a crash-atomic transaction.
 
 The synthetic example has ten rows across three calculation groups. Regression tests additionally ingest both existing ILPA reference fixtures and compare with direct calculator outputs, including the documented gross-up IRR HOLD. No Excel adapter, database persistence, source reconciliation, FX conversion, scheduler, cross-batch duplicate registry or live Control Plane connection is claimed. Those are separate integration milestones.
+
+## Granular definitions v1.1 — formal reference and portfolio domain
+
+Source: ILPA Performance Template Definitions – Granular Methodology v1.1, released January 2025. Source PDF SHA-256 d47d9de1a405ecd88d09ef3c4214d9aff8c507ad9e57da11eac72386da142ee9. Page references below use the printed page numbers, excluding cover. The PDF itself is not redistributed.
+
+- Printed pp. 1–4: explicit granular fund transaction parent/subcategory mapping in transaction_dictionary.py. CSV ingestion v2 retains source and normalized description and dictionary version. Parent and detailed records are alternative levels of reporting; submit only non-overlapping economic records. No automatic parent/detail overlap or ledger reconciliation is claimed.
+- Printed p. 2: paid facility fees/interest are included only in levered returns. This supports the granular sample's treatment in EX-003, not the contradictory comparison table.
+- Printed pp. 4, 7–8: accrued facility fees/interest are added back for gross with and gross/net without; this supports the sample treatment in EX-005. The formal label is accepted as an alias.
+- Printed p. 3: deemed GP contribution is defined, but the specific workbook inclusion discrepancy EX-004 is not conclusively resolved by this definition. Retain existing draft rule.
+- EX-001 and EX-002 concern the gross-up workbook and remain open; this granular source is not a gross-up methodology approval.
+- Printed pp. 7–8: fund-level net IRR/TVPI and gross IRR/MOIC are based on aggregated fee-paying investor flows/NAV, with lender transactions for the unlevered calculation. Existing allocation-level reports remain diagnostic unless an upstream fee-paying aggregate allocation is supplied. A fund IRR is not an average of individual investor IRRs.
+- Printed pp. 5–6, 9: portfolio-level returns use fund-to-investment flows and quarter-end fair market value, excluding other fund assets/liabilities. Non-cash dividends, PIK and undistributed unrealized stock are represented in FMV, not added to cash proceeds or invested capital.
+- Printed p. 10: ratio and spread methods synthesize total portfolio net IRR and net MOIC. The source uses fund-level gross TVPI terminology in the net MOIC paragraph; for granular, gross fund-level MOIC is defined on p. 8. Selection of matching source metrics and facility basis requires approval.
+
+### Investment CSV contract
+
+Run from repository root:
+```bash
+python -m performance_engine.private_equity.portfolio_ingestion \
+  --input examples/private_equity/investments.csv \
+  --as-of 2024-06-30 \
+  --output /tmp/pe-portfolio-evidence.json
+python -m unittest discover -v
+```
+
+Fields: fund_id, investment_id, cohort, currency, transaction_id, effective_date, description, amount. Use fund-perspective signed amounts (negative invested capital, nonnegative proceeds/valuation), one closing Fair Market Value per investment, including explicit zero for fully realized investments. Supply since-inception data and an explicit reporting-date cohort of realized or unrealized. Draft convention: partial exits remain in the unrealized cohort until the investment is fully realized. A realized cohort must have zero closing FMV. This convention and amount-sign restrictions are implementation decisions, not asserted to be universal ILPA requirements. Currency must be consistent within a fund. Portfolio and investor datasets must not be mixed or summed. Whole-batch rejection precedes calculations; results are grouped by fund and report realized/unrealized/total IRR and MOIC using aggregated flows, not averaged returns. Empty cohorts are NOT_APPLICABLE. Ambiguous or absent IRR is HOLD. Evidence retains source bytes hash, normalized hash, pipeline and calculation hashes and row lineage. Store real financial data in approved private storage only.
+
+### Synthetic net performance
+
+```python
+from decimal import Decimal
+from performance_engine.private_equity.portfolio import synthetic_net
+
+# Decimal fractions for rates; unitless multiples for MOIC.
+synthetic_net(Decimal("0.12"), Decimal("0.10"), Decimal("0.08"), "ratio")
+# 0.096 = 9.6%
+synthetic_net(Decimal("0.12"), Decimal("0.10"), Decimal("0.08"), "spread")
+# 0.10 = 10%
+```
+
+For ratio, portfolio gross × fund net / fund gross; for spread, portfolio gross − (fund gross − fund net). Zero denominator is HOLD. Negative fund metrics in ratio calculations retain diagnostic value but HOLD for review. No near-zero numerical threshold has been approved. The caller must select matching total-portfolio and aggregate fund metrics for the same date, currency, facility basis and metric kind; automatic joining of fund and portfolio evidence is not implemented. These functions do not apply synthetic net figures to realized/unrealized extracts. All outputs remain unapproved.
+
+### Outstanding milestones
+
+Independent human validation of the reference cases and cohort methodology, resolution of gross-up discrepancies, verified golden hashes, paid-in/commitment/DPI/RVPI metrics, reconciliation and overlap controls, persistent storage, approved fund-to-portfolio evidence linkage, reporting template generation and live Control Plane enforcement remain open. This is a research implementation, not ILPA certification.
