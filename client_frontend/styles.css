@@ -3,3 +3,5 @@
 @media(max-width:760px){.wrap{width:calc(100% - 2rem)}.hero,.engagement,.cards{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.navlinks{gap:.4rem 1rem}}
 @media(max-width:380px){.steps{grid-template-columns:1fr}.navlinks{font-size:.9rem}.actions>*{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.notice+.notice{margin-top:1rem}
