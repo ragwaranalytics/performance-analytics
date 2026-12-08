@@ -19,3 +19,5 @@ Check mobile at 320 CSS px, 200% zoom, keyboard navigation and focus, form valid
 AI-generated validation rules, tests, exception summaries and narratives are proposed consulting deliverables. Calculations remain governed by explicit methodology; human review is required. No AI model or analytics calculation is connected to this static front end.
 
 Portfolio alpha: alpha.html is a separate static detail page. The illustrative CAPM arithmetic uses assumed beta, not fitted regression. Actual Jensen alpha regression, factor models, tracking error, information ratio, confidence intervals, rolling diagnostics and research verification are proposed backend/consulting capabilities only. The inquiry selector includes the alpha service. Verify detail-page navigation and inquiry selection before release.
+
+Investment performance variance replaces FP&A variance in the analytics service. performance-variance.html describes external flows, large-flow valuation and linked TWR, distinct significant-flow policies and a synthetic example. No live cash flow engine or automated GIPS determination is connected to the public website.
