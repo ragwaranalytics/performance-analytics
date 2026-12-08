@@ -1,6 +1,6 @@
 # Ragwar Analytics — Business and Product Intent
 
-**Version:** 0.2 | **Date:** 2026-12-07 | **Status:** Draft for owner review  
+**Version:** 0.3 | **Date:** 2026-12-07 | **Status:** Draft for owner review  
 **Scope:** Standalone financial analytics, performance measurement and assurance business  
 **Positioning:** Financial Performance. Intelligent Analytics. Trusted Evidence.
 
@@ -130,3 +130,7 @@ Track independently verified calculation agreement, reconciliation coverage and 
 ## 12. Review record
 
 This draft consolidates the agreed separation of Ragwar Analytics, the proposed service lines and product direction. Commercial terms, roadmap order and technical implementation details are proposals rather than binding decisions. Revise with the owner as financial methodologies, professional capability, client requirements and engineering evidence mature.
+
+## 13. External standards and private markets reporting intent
+
+The [External Standards and Methodology Register](STANDARDS-REGISTER.md) is the controlled reference inventory for ILPA and GIPS. Add capital call/distribution notice ingestion, fee/expense and carried-interest reporting, capital-account and commitment reconciliation, and related-party disclosure analysis to the private markets roadmap. Preserve legacy template support; prioritize applicability review and mapping of newer ILPA packages. Distinguish notice dates from actual settlement/effective dates. For formal GIPS work, distinguish firms, asset owners and eligible UK fiduciary management providers, and verification from performance examinations. Formal engagement acceptance remains conditional on competence, independence and applicable requirements. These are intended domains, not implemented capabilities. The register is a draft and must be reviewed before adoption.
