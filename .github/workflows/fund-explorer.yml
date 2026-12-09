@@ -1,0 +1,28 @@
+name: US fund explorer checks
+on:
+  pull_request:
+    paths:
+      - "client_frontend/**"
+      - "fund_research_api/**"
+      - "tests/test_fund_research_api.py"
+      - ".github/workflows/fund-explorer.yml"
+  push:
+    branches:
+      - feat/us-fund-universe-dashboard
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Python requirements
+        run: python -m pip install -r fund_research_api/requirements.txt
+      - name: Run unit and integration smoke tests
+        run: python -m pytest -q tests/test_fund_research_api.py
+      - name: JavaScript syntax check
+        run: node --check client_frontend/fund-explorer.js
