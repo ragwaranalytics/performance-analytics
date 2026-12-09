@@ -112,6 +112,7 @@ function renderPeers(fund){
 function selectFund(id){
   const fund=FUNDS.find(f=>f.id===id);if(!fund)return;
   state.selected=fund;state.newsRequest++;
+  $("#fetch-news").disabled=false;
   $("#selected-ticker").textContent=fund.id+" · US fund research";
   $("#selected-name").textContent=fund.name;
   $("#selected-category").textContent=fund.category;
