@@ -1,0 +1,11 @@
+fund_id,allocation_id,methodology,currency,transaction_id,effective_date,description,amount
+FUND-001,LP-001,granular,USD,G001,2023-07-01,Capital Call: Investments,-100000
+FUND-001,LP-001,granular,USD,G002,2023-07-01,Capital Call: Management Fees/Partnership Expenses,-2000
+FUND-001,LP-001,granular,USD,G003,2024-01-01,Distribution: Permanent,10000
+FUND-001,LP-001,granular,USD,G004,2024-06-30,NAV,115000
+FUND-001,LP-001,gross_up,USD,U001,2023-07-01,Capital Call: Total Amount,-102000
+FUND-001,LP-001,gross_up,USD,U002,2023-07-01,Gross Up Management Fees,2000
+FUND-001,LP-001,gross_up,USD,U003,2024-01-01,Distribution: Permanent,10000
+FUND-001,LP-001,gross_up,USD,U004,2024-06-30,NAV,115000
+FUND-002,LP-001,granular,USD,G001,2023-07-01,Capital Call: Investments,-50000
+FUND-002,LP-001,granular,USD,G002,2024-06-30,NAV,60000

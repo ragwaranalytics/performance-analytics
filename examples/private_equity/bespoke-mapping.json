@@ -1,0 +1,32 @@
+{
+  "mapping_id": "synthetic-manager-a",
+  "version": "1",
+  "source_fields": [
+    "Ref",
+    "Value Date",
+    "Activity",
+    "Local Amount"
+  ],
+  "columns": {
+    "transaction_id": "Ref",
+    "effective_date": "Value Date",
+    "description": "Activity",
+    "amount": "Local Amount"
+  },
+  "constants": {
+    "fund_id": "FUND-001",
+    "allocation_id": "LP-001",
+    "methodology": "granular",
+    "currency": "USD"
+  },
+  "categories": {
+    "Investment funding": {
+      "description": "Capital Call: Investments",
+      "multiplier": -1
+    },
+    "Closing value": {
+      "description": "NAV",
+      "multiplier": 1
+    }
+  }
+}

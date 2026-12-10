@@ -1,0 +1,5 @@
+entity_id,entity_type,name,base_currency,inception_date,effective_from,effective_to,default_return_method,fee_basis,actual_or_model,valuation_frequency,status,source_system,parent_entity_id,owner_id,termination_date
+F1,PE_FUND,Synthetic Fund,USD,2024-01-01,2024-01-01,,IRR,BOTH,ACTUAL,QUARTERLY,ACTIVE,synthetic,,,
+I1,PE_INVESTMENT,Synthetic Investment,USD,2024-01-01,2024-01-01,,IRR,BOTH,ACTUAL,QUARTERLY,ACTIVE,synthetic,F1,,
+A1,ACCOUNT,Synthetic Account,USD,2024-01-01,2024-01-01,2025-01-01,TWR_DAILY,BOTH,ACTUAL,DAILY,ACTIVE,synthetic,,,
+A1,ACCOUNT,Synthetic Account Revised,USD,2024-01-01,2025-01-01,,TWR_DAILY,BOTH,ACTUAL,DAILY,ACTIVE,synthetic,,,

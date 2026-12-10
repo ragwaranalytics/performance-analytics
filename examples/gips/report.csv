@@ -1,0 +1,4 @@
+report_id,organization_id,profile,report_type,report_as_of,subject_id,series_id,period_start,period_end,currency,metric,return_method,fee_basis,annualization,unit,value_status,value,source_locator
+R1,ORG1,firm,composite,2025-12-31,C1,PORT,2025-01-01,2025-12-31,USD,reported_return,twr,net,period,percent,present,12.4,page 2 table 1
+R1,ORG1,firm,composite,2025-12-31,C1,BMK,2025-01-01,2025-12-31,USD,benchmark_return,twr,benchmark,period,percent,present,10,page 2 table 1
+R1,ORG1,firm,composite,2025-12-31,C1,PORT,2025-01-01,2025-12-31,USD,dispersion,na,net,period,percent,not_reported,,page 2 table 1
