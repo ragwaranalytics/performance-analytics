@@ -1,7 +1,9 @@
 """Separate effective-dated analytical relationships, not entity hierarchy."""
+import itertools
 from dataclasses import dataclass
 from datetime import date
-from .entities import identifier, interval, overlaps, active, validate_history
+
+from .entities import active, identifier, interval, overlaps, validate_history
 
 ROLES = frozenset(("PRIMARY", "SECONDARY", "REGULATORY", "RISK_FREE", "PEER_PROXY"))
 
@@ -43,7 +45,7 @@ def _nonoverlapping(rows, key):
         groups.setdefault(key(row), []).append(row)
     for group in groups.values():
         ordered = sorted(group, key=lambda r: r.effective_from)
-        if any(overlaps(a, b) for a, b in zip(ordered, ordered[1:])):
+        if any(overlaps(a, b) for a, b in itertools.pairwise(ordered)):
             raise ValueError("Overlapping relationship versions")
 
 

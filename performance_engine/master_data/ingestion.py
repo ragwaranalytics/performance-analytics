@@ -1,9 +1,10 @@
 """Normalized entity CSV ingestion with atomic history validation."""
 from dataclasses import asdict, fields
-from pathlib import Path
 from hashlib import sha256
-from ..normalization import normalize_csv, parse_date, digest
-from .entities import PerformanceEntity, VERSION, validate_history
+from pathlib import Path
+
+from ..normalization import digest, normalize_csv, parse_date
+from .entities import VERSION, PerformanceEntity, validate_history
 
 FIELDS = tuple(f.name for f in fields(PerformanceEntity))
 

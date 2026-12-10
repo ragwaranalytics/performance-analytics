@@ -1,13 +1,13 @@
 """ILPA v1.1 sample-based fund/investor performance (research only)."""
 from __future__ import annotations
 
+import json
+import math
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from hashlib import sha256
-import json
-import math
 from pathlib import Path
 
 VERSION = "ilpa-pt-v1.1-draft-1"
@@ -133,7 +133,9 @@ def calculate(methodology: str, flows: list[CashFlow], as_of: date,
         raise ValueError("Cash flows required")
     navs = []
     canonical = []
-    buckets = [defaultdict(Decimal) for _ in VIEWS]
+    buckets: list[defaultdict[date, Decimal]] = [
+        defaultdict(Decimal) for _ in VIEWS
+    ]
     numerators = [Decimal(0) for _ in VIEWS]
     denominators = [Decimal(0) for _ in VIEWS]
     for flow in flows:
@@ -146,9 +148,11 @@ def calculate(methodology: str, flows: list[CashFlow], as_of: date,
             raise ValueError(f"Unsupported transaction description: {flow.description}")
         if label == NAV.casefold():
             navs.append(flow)
-        if label == BALANCE.casefold() or label.startswith("quarter-end adjustment"):
-            if flow.effective_date != as_of:
-                raise ValueError("Closing adjustment must be dated as of")
+        if (
+            label == BALANCE.casefold()
+            or label.startswith("quarter-end adjustment")
+        ) and flow.effective_date != as_of:
+            raise ValueError("Closing adjustment must be dated as of")
         canonical.append([flow.effective_date.isoformat(), label, decimal_text(flow.amount)])
         for i, bucket in enumerate(rules[label]):
             if bucket == "N":

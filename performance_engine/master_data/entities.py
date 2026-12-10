@@ -1,7 +1,9 @@
 """Draft universal entity schema; historical records use half-open intervals."""
+import itertools
 from dataclasses import dataclass
 from datetime import date
-from ..normalization import IDENTIFIER, CURRENCY
+
+from ..normalization import CURRENCY, IDENTIFIER
 
 ENTITY_TYPES = frozenset(("SHARE_CLASS", "ACCOUNT", "MANDATE", "COMPOSITE", "PE_FUND",
                           "PE_ALLOCATION", "PE_INVESTMENT", "TOTAL_FUND", "STRATEGY", "MODEL"))
@@ -86,16 +88,16 @@ class PerformanceEntity:
 
 
 def validate_history(entities: tuple[PerformanceEntity, ...]) -> None:
-    groups = {}
+    groups: dict[str, list[PerformanceEntity]] = {}
     for entity in entities:
         groups.setdefault(entity.entity_id, []).append(entity)
-    for key, versions in groups.items():
+    for versions in groups.values():
         if len({v.entity_type for v in versions}) != 1:
             raise ValueError("Entity type is immutable")
         if len({v.inception_date for v in versions}) != 1:
             raise ValueError("Inception changes require separate correction procedure")
         ordered = sorted(versions, key=lambda e: e.effective_from)
-        for a, b in zip(ordered, ordered[1:]):
+        for a, b in itertools.pairwise(ordered):
             if overlaps(a, b):
                 raise ValueError("Overlapping entity versions")
     # Validate each snapshot at all boundaries, including changes of a parent.
@@ -115,9 +117,10 @@ def validate_history(entities: tuple[PerformanceEntity, ...]) -> None:
                 if node.parent_entity_id in visited:
                     raise ValueError("Entity hierarchy cycle")
                 visited.add(node.parent_entity_id)
-                node = snapshot.get(node.parent_entity_id)
-                if node is None:
+                next_node = snapshot.get(node.parent_entity_id)
+                if next_node is None:
                     raise ValueError("Missing effective ancestor")
+                node = next_node
 
 
 def resolve_entity(entities: tuple[PerformanceEntity, ...], entity_id: str, at: date) -> PerformanceEntity:

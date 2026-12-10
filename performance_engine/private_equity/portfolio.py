@@ -79,7 +79,7 @@ def calculate_portfolio(flows: list[InvestmentFlow], as_of: date, currency: str)
         if not any(label == INVESTED for _, label in rows):
             raise ValueError(f"{investment}: invested capital required")
 
-    results = {}
+    results: dict[str, dict[str, str | list[str] | None]] = {}
     with localcontext() as ctx:
         ctx.prec = 40
         for cohort in ("realized", "unrealized", "total"):
@@ -88,7 +88,7 @@ def calculate_portfolio(flows: list[InvestmentFlow], as_of: date, currency: str)
             if not rows:
                 results[cohort] = {"status": "NOT_APPLICABLE"}
                 continue
-            buckets = defaultdict(Decimal)
+            buckets: defaultdict[date, Decimal] = defaultdict(Decimal)
             invested = proceeds = fmv = Decimal(0)
             for row, label in rows:
                 if label in NONCASH:

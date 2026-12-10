@@ -1,15 +1,12 @@
-import copy
-import csv
-from datetime import date
-import io
 import json
-from pathlib import Path
 import unittest
+from datetime import date
+from pathlib import Path
 from unittest.mock import patch
 
 from performance_engine.gips_ingestion import ingest_report
-from performance_engine.private_equity.mapped_ingestion import ingest_mapped
 from performance_engine.private_equity.ingestion import ingest
+from performance_engine.private_equity.mapped_ingestion import ingest_mapped
 
 ROOT = Path("examples")
 AS_OF = date(2024, 6, 30)

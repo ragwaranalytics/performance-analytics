@@ -1,24 +1,32 @@
-from dataclasses import replace, asdict
-from datetime import date
 import csv
 import io
 import unittest
+from dataclasses import asdict, replace
+from datetime import date
 
-from performance_engine.master_data.entities import PerformanceEntity, resolve_entity, validate_history, ENTITY_TYPES
+from performance_engine.master_data.entities import (
+    ENTITY_TYPES,
+    PerformanceEntity,
+    resolve_entity,
+    validate_history,
+)
 from performance_engine.master_data.ingestion import FIELDS, ingest_entities
 from performance_engine.master_data.relationships import (
-    CompositeMembership, BenchmarkAssignment, validate_memberships, primary_benchmark,
+    BenchmarkAssignment,
+    CompositeMembership,
+    primary_benchmark,
+    validate_memberships,
 )
 
 D1, D2, D3 = date(2024, 1, 1), date(2025, 1, 1), date(2026, 1, 1)
 
 
 def entity(id="A1", typ="ACCOUNT", **kwargs):
-    defaults = dict(entity_id=id, entity_type=typ, name=id, base_currency="USD",
-                    inception_date=D1, effective_from=D1, effective_to=None,
-                    default_return_method="TWR_DAILY", fee_basis="BOTH",
-                    actual_or_model="ACTUAL", valuation_frequency="DAILY",
-                    status="ACTIVE", source_system="synthetic")
+    defaults = {"entity_id": id, "entity_type": typ, "name": id, "base_currency": "USD",
+                    "inception_date": D1, "effective_from": D1, "effective_to": None,
+                    "default_return_method": "TWR_DAILY", "fee_basis": "BOTH",
+                    "actual_or_model": "ACTUAL", "valuation_frequency": "DAILY",
+                    "status": "ACTIVE", "source_system": "synthetic"}
     return PerformanceEntity(**(defaults | kwargs))
 
 
