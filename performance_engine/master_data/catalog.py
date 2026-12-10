@@ -1,6 +1,7 @@
 """Validate the transcribed baseline dictionary, not a financial policy approval."""
-from pathlib import Path
 import json
+from pathlib import Path
+
 from ..normalization import digest
 
 SOURCE_SHA256 = "fb50838bf96aacc14adaff8c0de685dd5dc594856c64bf858b450d46ce74e031"

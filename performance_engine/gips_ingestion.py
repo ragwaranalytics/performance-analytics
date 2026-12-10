@@ -2,17 +2,22 @@
 from __future__ import annotations
 
 import argparse
+import json
+import sys
 from dataclasses import asdict, dataclass
-from datetime import date
 from decimal import Decimal, localcontext
 from hashlib import sha256
-import json
 from pathlib import Path
-import sys
 
 from .normalization import (
-    AMOUNT, CURRENCY, IDENTIFIER, MAX_BYTES, decimal_text, digest,
-    normalize_csv, parse_date,
+    AMOUNT,
+    CURRENCY,
+    IDENTIFIER,
+    MAX_BYTES,
+    decimal_text,
+    digest,
+    normalize_csv,
+    parse_date,
 )
 
 SCHEMA = "ragwar-gips-report-v1"

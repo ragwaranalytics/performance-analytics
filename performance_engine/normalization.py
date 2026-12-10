@@ -2,13 +2,13 @@
 from __future__ import annotations
 
 import csv
+import io
+import json
+import re
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal, localcontext
 from hashlib import sha256
-import io
-import json
-import re
 from typing import Generic, Protocol, TypeVar
 
 MAX_BYTES = 20 * 1024 * 1024
@@ -18,6 +18,7 @@ AMOUNT = re.compile(r"[+-]?[0-9]{1,18}(?:\.[0-9]{1,6})?")
 CURRENCY = re.compile(r"[A-Z]{3}")
 ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 T = TypeVar("T")
+T_co = TypeVar("T_co", covariant=True)
 
 
 def parse_date(value: str) -> date:
@@ -45,7 +46,7 @@ class NormalizationError:
 
 
 @dataclass(frozen=True)
-class NormalizedBatch(Generic[T]):
+class NormalizedBatch(Generic[T]):  # noqa: UP046
     schema: str
     source_sha256: str
     rows_read: int
@@ -57,14 +58,17 @@ class NormalizedBatch(Generic[T]):
         return bool(self.records) and not self.errors
 
 
-class CsvRecordAdapter(Protocol[T]):
-    schema: str
-    fields: tuple[str, ...]
+class CsvRecordAdapter(Protocol[T_co]):
+    @property
+    def schema(self) -> str: ...
 
-    def normalize_row(self, row: dict[str, str], line: int) -> T: ...
+    @property
+    def fields(self) -> tuple[str, ...]: ...
+
+    def normalize_row(self, row: dict[str, str], line: int) -> T_co: ...
 
 
-def normalize_csv(raw: bytes, adapter: CsvRecordAdapter[T]) -> NormalizedBatch[T]:
+def normalize_csv(raw: bytes, adapter: CsvRecordAdapter[T]) -> NormalizedBatch[T]:  # noqa: UP047
     """Strict UTF-8 CSV framing; no accepted records escape a rejected batch.
 
     Records preserve domain-specific semantics and line numbers. Source hashes

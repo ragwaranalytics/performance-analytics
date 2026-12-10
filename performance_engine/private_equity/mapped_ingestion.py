@@ -1,12 +1,12 @@
 """Explicit mapping for bespoke PE cash-flow exports, without ILPA layout."""
+import argparse
+import json
+import sys
 from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
-import argparse
-import json
-import sys
 
 from ..normalization import AMOUNT, MAX_BYTES, decimal_text, digest, parse_date
 from .ingestion import FIELDS, Transaction, ingest, parse_row

@@ -3,10 +3,10 @@
 Catalog entries identify candidate references from the project register.
 They do not establish current official publication status or client applicability.
 """
+import json
 from dataclasses import dataclass
 from datetime import date
 from hashlib import sha256
-import json
 from pathlib import Path
 
 SCHEMA = "ragwar-standards-selection-v1"

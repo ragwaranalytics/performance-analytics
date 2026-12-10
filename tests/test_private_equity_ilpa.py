@@ -2,13 +2,21 @@
 
 Cached workbook values are reference evidence, not human-approved truth.
 """
+import unittest
 from datetime import date, timedelta
 from decimal import Decimal
-import unittest
 
 from performance_engine.private_equity.ilpa import (
-    BALANCE, CALL, DRAW, DIST, FEES, INTEREST, NAV, REPAY,
-    CashFlow, calculate,
+    BALANCE,
+    CALL,
+    DIST,
+    DRAW,
+    FEES,
+    INTEREST,
+    NAV,
+    REPAY,
+    CashFlow,
+    calculate,
 )
 
 AS_OF = date(2024, 6, 30)

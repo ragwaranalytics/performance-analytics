@@ -1,11 +1,10 @@
 """Exercise ingestion through the actual ILPA calculator."""
 import csv
-from datetime import date
 import io
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from performance_engine.private_equity.ilpa import CALL, NAV, calculate

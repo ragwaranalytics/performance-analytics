@@ -1,11 +1,11 @@
 """Initial GIPS firm readiness workpapers; not a compliance determination."""
+import re
 from dataclasses import asdict, dataclass
 from datetime import date
 from hashlib import sha256
 from pathlib import Path
-import re
 
-from .normalization import digest, IDENTIFIER
+from .normalization import IDENTIFIER, digest
 
 VERSION = "gips-firm-readiness-2020-draft-1"
 SOURCE_SHA256 = "6984e2f6502b211f51ab5b458ed51772dd840a8b92f93050305f9e63e7071001"
@@ -77,7 +77,7 @@ def assess_readiness(organization_id: str, period_start: date, period_end: date,
     if type(period_start) is not date or type(period_end) is not date or period_start > period_end:
         raise ValueError("Valid review period required")
     known = {r.rule_id: r for r in RULES}
-    submitted = {}
+    submitted: dict[str, Review] = {}
     for review in reviews:
         if not isinstance(review, Review) or review.rule_id not in known or review.rule_id in submitted:
             raise ValueError("Unknown or duplicate review rule")
@@ -97,14 +97,15 @@ def assess_readiness(organization_id: str, period_start: date, period_end: date,
         submitted[review.rule_id] = review
     workpapers = []
     for rule in RULES:
-        review = submitted.get(rule.rule_id)
+        current_review = submitted.get(rule.rule_id)
         item = asdict(rule)
-        item["status"] = ("NOT_ASSESSED" if review is None else
+        item["status"] = ("NOT_ASSESSED" if current_review is None else
                           {"evidence_submitted": "EVIDENCE_REVIEW_REQUIRED",
                            "gap": "GAP_RECORDED",
-                           "not_applicable": "APPLICABILITY_REVIEW_REQUIRED"}[review.finding])
-        item["review"] = None if review is None else {
-            **asdict(review), "evidence_sha256": sorted(set(review.evidence_sha256))}
+                           "not_applicable": "APPLICABILITY_REVIEW_REQUIRED"}[current_review.finding])
+        item["review"] = None if current_review is None else {
+            **asdict(current_review),
+            "evidence_sha256": sorted(set(current_review.evidence_sha256))}
         workpapers.append(item)
     counts = {status: sum(w["status"] == status for w in workpapers)
               for status in ("NOT_ASSESSED", "EVIDENCE_REVIEW_REQUIRED", "GAP_RECORDED", "APPLICABILITY_REVIEW_REQUIRED")}

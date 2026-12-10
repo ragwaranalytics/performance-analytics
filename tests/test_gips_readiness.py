@@ -1,5 +1,5 @@
-from datetime import date
 import unittest
+from datetime import date
 
 from performance_engine.gips_readiness import RULES, Review, assess_readiness, report_section
 

@@ -1,7 +1,7 @@
+import unittest
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
-import unittest
 from unittest.mock import patch
 
 from performance_engine.private_equity.ilpa import CALL, DIST, FEES, NAV

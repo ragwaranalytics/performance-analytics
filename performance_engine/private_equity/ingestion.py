@@ -6,19 +6,26 @@ already allocated cash flows. This is a research pipeline, not release authority
 from __future__ import annotations
 
 import argparse
+import json
+import sys
 from dataclasses import asdict, dataclass
 from datetime import date
 from decimal import Decimal, DecimalException, localcontext
 from hashlib import sha256
-import json
 from pathlib import Path
-import sys
 
+from ..normalization import (
+    AMOUNT,
+    CURRENCY,
+    IDENTIFIER,
+    MAX_BYTES,
+    CsvRecordAdapter,
+    normalize_csv,
+    parse_date,
+)
 from .ilpa import BALANCE, NAV, RULES, CashFlow, calculate, decimal_text, digest
-
-from .transaction_dictionary import VERSION as DICTIONARY_VERSION, SOURCE_SHA256, classify
-from ..normalization import (AMOUNT, CURRENCY, IDENTIFIER, MAX_BYTES, MAX_ROWS,
-                             CsvRecordAdapter, normalize_csv, parse_date)
+from .transaction_dictionary import SOURCE_SHA256, classify
+from .transaction_dictionary import VERSION as DICTIONARY_VERSION
 
 SCHEMA = "ragwar-pe-ingestion-v3"
 FIELDS = (
@@ -99,6 +106,9 @@ def ingest(raw: bytes, as_of: date, *,
         raise ValueError("Expected a reporting date")
     if len(raw) > MAX_BYTES:
         raise ValueError("Input exceeds size limit")
+    errors: list[dict[str, object]] = []
+    report_groups: list[dict[str, object]] = []
+
     report = {
         "schema": SCHEMA, "as_of": as_of.isoformat(),
         "dictionary_version": DICTIONARY_VERSION, "definitions_sha256": SOURCE_SHA256,
@@ -106,9 +116,8 @@ def ingest(raw: bytes, as_of: date, *,
         "pipeline_sha256": sha256(Path(__file__).read_bytes()).hexdigest(),
         "release_status": "HOLD_PENDING_INDEPENDENT_VALIDATION",
         "status": "REJECTED", "rows_read": 0, "rows_valid": 0,
-        "normalized_sha256": None, "groups": [], "errors": [],
+        "normalized_sha256": None, "groups": report_groups, "errors": errors,
     }
-    errors = report["errors"]
     groups: dict[tuple[str, str, str], list[Transaction]] = {}
     seen: dict[tuple[str, str, str, str], int] = {}
     selected = adapter if adapter is not None else FundCashFlowAdapter(as_of)
@@ -119,12 +128,12 @@ def ingest(raw: bytes, as_of: date, *,
     errors.extend(asdict(error) for error in batch.errors)
     transactions: list[Transaction] = []
     for tx in batch.records:
-        key = (*tx.group, tx.transaction_id)
-        if key in seen:
+        transaction_key = (*tx.group, tx.transaction_id)
+        if transaction_key in seen:
             errors.append({"line": tx.line, "stage": "row_validation",
-                           "message": f"Duplicate transaction_id; first seen on line {seen[key]}"})
+                           "message": f"Duplicate transaction_id; first seen on line {seen[transaction_key]}"})
             continue
-        seen[key] = tx.line
+        seen[transaction_key] = tx.line
         transactions.append(tx)
         groups.setdefault(tx.group, []).append(tx)
     report["rows_valid"] = len(transactions)
@@ -147,7 +156,7 @@ def ingest(raw: bytes, as_of: date, *,
         report["normalized_sha256"] = digest({"as_of": as_of.isoformat(), "transactions": canonical})
         for key, rows in sorted(groups.items()):
             rows = sorted(rows, key=lambda t: t.transaction_id)
-            item = {
+            item: dict[str, object] = {
                 "fund_id": key[0], "allocation_id": key[1], "methodology": key[2],
                 "currency": rows[0].currency, "transaction_count": len(rows),
                 "transaction_lineage": [{"transaction_id": t.transaction_id, "line": t.line,
@@ -167,8 +176,8 @@ def ingest(raw: bytes, as_of: date, *,
                 errors.append({"stage": "calculation", "fund_id": key[0],
                                "allocation_id": key[1], "methodology": key[2],
                                "message": str(exc)})
-            report["groups"].append(item)
-    report["status"] = ("HOLD" if any(g["status"] == "HOLD" for g in report["groups"])
+            report_groups.append(item)
+    report["status"] = ("HOLD" if any(g["status"] == "HOLD" for g in report_groups)
                         else "CALCULATED_UNVERIFIED")
     return report
 
