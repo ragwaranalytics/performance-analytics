@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101d2b">
+<meta name="description" content="Ragwar Analytics US fund research: searchable ETF demo, performance chart, allocations, fund characteristics and on-demand sourced news.">
+<title>US Fund Explorer | Ragwar Analytics</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="fund-explorer.css">
+<script src="fund-explorer.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header">
+<nav class="nav wrap" aria-label="Main navigation">
+  <a class="brand" href="./" aria-label="Ragwar Analytics home">
+    <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="12" fill="#163c42" stroke="#76cfc2"/><path d="M11 31V22h5v9m4 0V16h5v15m4 0V10h5v21" fill="none" stroke="#a5e9d9" stroke-width="2.5"/></svg>
+    <span>RAGWAR <strong>ANALYTICS</strong><small>US fund intelligence</small></span>
+  </a>
+  <div class="navlinks"><a href="./">Services</a><a href="#fund-directory">Fund directory</a><a href="#fund-detail">Research</a></div>
+</nav>
+</header>
+<main id="main" class="wrap explorer">
+  <div class="explorer-heading">
+    <div><p class="eyebrow">Investment intelligence · US universe</p><h1>Fund Explorer</h1><p class="secondary">Search US ETFs, inspect illustrative performance and allocations, and request sourced news on demand.</p></div>
+    <span class="demo-flag">SYNTHETIC DEMONSTRATION DATA</span>
+  </div>
+  <section id="fund-directory" aria-label="Fund directory" class="panel">
+    <div class="heading-row"><h2>Find a fund</h2><span id="matches" class="fine" aria-live="polite"></span></div>
+    <label for="fund-search">Search fund name, ticker or category</label>
+    <input id="fund-search" type="search" placeholder="Try SPY, QQQ, fixed income..." autocomplete="off" aria-controls="fund-results">
+    <div class="directory-scroll">
+      <table class="directory-table"><thead><tr><th scope="col">Ticker / fund</th><th scope="col">Category</th><th scope="col">Demo 1Y</th><th scope="col">Details</th></tr></thead><tbody id="fund-results"></tbody></table>
+    </div>
+  </section>
+  <section id="fund-detail" class="panel" aria-labelledby="selected-name">
+    <div class="heading-row">
+      <div><p id="selected-ticker" class="eyebrow"></p><h2 id="selected-name"></h2><p id="selected-category" class="fine"></p></div>
+      <span class="demo-flag">ILLUSTRATIVE — NOT INVESTMENT RETURNS</span>
+    </div>
+    <div class="metric-grid" id="fund-metrics"></div>
+    <div class="analysis-grid">
+      <section class="inner-panel" aria-labelledby="performance-heading">
+        <div class="heading-row"><h3 id="performance-heading">Cumulative performance</h3><label for="period-select">Period <select id="period-select"><option value="1M">1M</option><option value="3M">3M</option><option value="1Y" selected>1Y</option><option value="3Y">3Y</option><option value="5Y">5Y</option></select></label></div>
+        <svg id="performance-chart" viewBox="0 0 680 260" role="img" aria-labelledby="chart-title chart-description"><title id="chart-title">Illustrative fund and benchmark performance</title><desc id="chart-description">A simulated cumulative return series. Values are not sourced from the market.</desc></svg>
+        <div class="legend"><span class="fund-key">Selected fund</span><span class="benchmark-key">Illustrative benchmark</span></div>
+        <p class="fine">Chart is simulated from deterministic demo points. Price performance is not a substitute for total return or NAV history.</p>
+      </section>
+      <section class="inner-panel" aria-labelledby="allocation-heading">
+        <h3 id="allocation-heading">Portfolio characteristics</h3>
+        <div class="allocation-layout"><div id="allocation-pie" class="allocation-pie" role="img" aria-label="Illustrative portfolio allocation"></div><div id="allocation-legend" class="allocation-legend"></div></div>
+        <dl id="fund-characteristics" class="characteristics"></dl>
+        <p class="fine">Allocation and characteristics in this demonstration are illustrative, not verified fund disclosures.</p>
+      </section>
+    </div>
+    <section class="inner-panel peer-panel" aria-labelledby="peer-heading">
+      <h3 id="peer-heading">Universe comparison</h3>
+      <div id="peer-stats" class="peer-stats"></div>
+      <p class="fine">Peer ranks are synthetic examples. Production ranks require point-in-time membership, share-class selection and validated total returns.</p>
+    </section>
+    <section class="inner-panel" aria-labelledby="news-heading">
+      <div class="heading-row"><div><h3 id="news-heading">Fund news intelligence</h3><p class="fine">Explicit retrieval only; sources and publication dates displayed.</p></div>
+        <button id="fetch-news" type="button" class="primary">Fetch fund news</button>
+      </div>
+      <p id="news-status" class="fine" role="status" aria-live="polite">Select Fetch fund news to request current headlines.</p>
+      <div id="news-results" class="news-results"></div>
+      <p class="fine">The live news endpoint is optional. Without a configured backend, the interface reports that news is unavailable rather than inventing headlines.</p>
+    </section>
+  </section>
+</main>
+<footer class="footer"><div class="wrap"><strong>Ragwar Analytics</strong><p class="fine">US research prototype. Synthetic performance and allocation values. No investment advice, verified fund results, or GIPS verification is provided.</p></div></footer>
+</body>
+</html>
