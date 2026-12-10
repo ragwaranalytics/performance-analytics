@@ -27,4 +27,4 @@ jobs:
         run: make setup
 
       - name: Regression tests
-        run: make unittest
+        run: make test
