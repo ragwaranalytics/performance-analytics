@@ -2,7 +2,7 @@ PYTHON ?= python
 
 .DEFAULT_GOAL := check
 
-.PHONY: setup format format-check lint typecheck test unittest check gate
+.PHONY: setup format format-check lint typecheck test unittest distribution-check check gate
 
 setup:
 	$(PYTHON) -m pip install -e '.[dev]'
@@ -25,6 +25,9 @@ test:
 unittest:
 	$(PYTHON) -m unittest discover -v
 
+distribution-check:
+	$(PYTHON) scripts/check_distribution.py
+
 check:
 	$(PYTHON) -m ruff check .
 	$(PYTHON) -m mypy src performance_engine
@@ -32,6 +35,7 @@ check:
 	$(PYTHON) -m unittest discover -v
 	git diff --check
 	git diff --cached --check
+	$(PYTHON) scripts/check_distribution.py
 
 gate: check
 	@echo "LOCAL_ENGINEERING_GATE=PASS"
