@@ -11,13 +11,16 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = [
+    "build>=1.2,<2",
     "pytest==9.2.0",
     "ruff==0.17.6",
     "mypy==2.4.1",
 ]
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["src", "."]
+include = ["ragwar_analytics", "ragwar_analytics.*", "performance_engine", "performance_engine.*"]
+namespaces = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
